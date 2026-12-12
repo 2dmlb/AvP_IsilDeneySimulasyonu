@@ -1,0 +1,11 @@
+# Derlenmiş programlar
+*.exe
+*.o
+*.obj
+/avp
+
+# Derleme klasörü
+build/
+
+# VS Code'un bilgisayara özel ayarları
+.vscode/
