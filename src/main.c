@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 // Sayı Okuma Fonksiyonu
 int read_double(const char *prompt, double *value)
@@ -33,18 +34,71 @@ int read_double(const char *prompt, double *value)
     }
 }
 
+// Deney Tutanağı Giriş Bilgileri Yazdırma Fonksiyonu
+void print_report_header(const char *engineer_name, const char *registration_number, int experiment_no, const char *experiment_name)
+{
+    printf("\n===== DENEY TUTANAGI =====\n");
+    printf("Muhendis: %s", engineer_name);
+    printf("Sicil No: %s", registration_number);
+    printf("Deney %d: %s\n", experiment_no, experiment_name);
+}
+
+//En Yüksek ve En Düşük Sonucu Bulan Fonksiyon
+void find_extremes(const double *results, int count, int *max_index, int *min_index)
+{
+    *max_index = 0;
+    *min_index = 0;
+
+    for(int i=1;i<count;i++){
+        if (*(results + i) > *(results + *max_index)) {
+            *max_index = i;
+        }
+        if (*(results + i) < *(results + *min_index)) {
+            *min_index = i;
+        }
+    }
+}
+
 //"Isı Miktarı Deneyi" Fonksiyonu
-void heat_quantity_experiment(const char **materials, const double *specific_heat)
+void heat_quantity_experiment(const char **materials, const double *specific_heat, const char *engineer_name,const char *registration_number)
 {
     double mass;
     double temperature_change;
+    int max_index;
+    int min_index;
 
-    printf("Kutleyi giriniz (kg): ");
-    scanf("%lf", &mass);
+    if(read_double("Kutleyi giriniz (kg): ", &mass) == 0)
+        return;
+    
     mass = (mass < 0) ? -mass : mass;
 
-    printf("Sicakli degisimini giriniz (C): ");
-    scanf("%lf", &temperature_change);
+    if(read_double("Sicaklik degisimini giriniz (C): ", &temperature_change) == 0)
+        return;
+
+    double *results = calloc(8, sizeof(double));
+
+    if(results == NULL){
+        printf("Sonuclar icin bellek ayrilamadi.\n");
+        return;
+    }
+
+    for(int i=0;i<8;i++)
+        *(results+i) = (*(specific_heat+i))*mass*temperature_change;
+
+    print_report_header(engineer_name, registration_number, 1, "Isi Miktari");
+    printf("Girdiler: m = %.2f kg, Delta T = %.2f C\n", mass, temperature_change);
+    printf("----------------------------------------\n");
+
+    for (int i = 0; i < 8; i++) 
+        printf("%-12s: Q = %10.2f J\n",*(materials + i), *(results + i));
+
+    find_extremes(results, 8, &max_index, &min_index);
+    printf("----------------------------------------\n");
+    printf("En yuksek: %s (%.2f J)\n",*(materials + max_index), *(results + max_index));
+    printf("En dusuk: %s (%.2f J)\n", *(materials + min_index), *(results + min_index));
+    printf("----------------------------------------\n");
+
+    free(results);
 }
 
 int main(void) 
@@ -100,7 +154,6 @@ int main(void)
             {
             case 1:
                 experiment_name = "Isi Miktari";
-                heat_quantity_experiment(materials, specific_heat);
                 break;
             case 2:
                 experiment_name = "Sicaklik Degisimi";
@@ -130,12 +183,32 @@ int main(void)
                 break;
             }
 
-            // Tutanagi yalnizca 1-9 arasindaki deneyler icin yazdirir.
+            // Deney verileri yazdırılır.
             if(experiments_no >= 1 && experiments_no <= 9){
-                printf("\n===== DENEY TUTANAĞI =====\n");
-                printf("Mühendis: %s", engineer_name);
-                printf("Sicil No: %s", registration_number);
-                printf("Secilen Deney: %d - %s\n", experiments_no, experiment_name);
+                switch (experiments_no)
+                {
+                case 1:
+                    heat_quantity_experiment(materials, specific_heat,engineer_name, registration_number);                    
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    break;
+                case 4:
+                    break;
+                case 5:
+                    break;
+                case 6:
+                    break;
+                case 7:
+                    break;
+                case 8:
+                    break;
+                case 9:
+                    break;
+                default:
+                    break;
+                }
             }
 
             else if(experiments_no == 0)
