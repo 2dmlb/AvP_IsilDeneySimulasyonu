@@ -1,5 +1,38 @@
 #include <stdio.h>
 
+// Sayı Okuma Fonksiyonu
+int read_double(const char *prompt, double *value)
+{
+    int read_count;
+    int character;
+
+    while(1){
+        int invalid_input = 0;  //invalid_input: Sayıdan sonra kalan bölümde uygunsuz karakter var mı?
+
+        printf("%s", prompt);
+        read_count = scanf("%lf", value);  // read_count: "scanf" bir sayı okuyabildi mi?
+
+        // Satirin kalaninda uygunsuz karakter var mi?
+        while ((character = getchar()) != '\n' && character != EOF) {
+            if (character != ' ' && character != '\t') {
+                invalid_input = 1;
+            }
+        }
+
+        // Gecerli sayi alindi: fonksiyondan basariyla cik.
+        if (read_count == 1 && invalid_input == 0) {
+            return 1;
+        }
+
+        // Giris bittiyse yeniden sormayi birak.
+        if (character == EOF) {
+            return 0;
+        }
+
+        printf("Gecersiz giris. Tek bir sayi giriniz.\n");        
+    }
+}
+
 //"Isı Miktarı Deneyi" Fonksiyonu
 void heat_quantity_experiment(const char **materials, const double *specific_heat)
 {
@@ -8,6 +41,8 @@ void heat_quantity_experiment(const char **materials, const double *specific_hea
 
     printf("Kutleyi giriniz (kg): ");
     scanf("%lf", &mass);
+    mass = (mass < 0) ? -mass : mass;
+
     printf("Sicakli degisimini giriniz (C): ");
     scanf("%lf", &temperature_change);
 }
