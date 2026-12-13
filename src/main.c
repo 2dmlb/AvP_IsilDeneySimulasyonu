@@ -103,33 +103,31 @@ void print_experiment_results(const char **materials, const double *results, con
 ////////////////////////////// DENEY FONKSİYONLARI //////////////////////////////
 
 //Deney 1: Isı Miktarı Deneyi Fonksiyonu
-void heat_quantity_experiment(const char **materials, const double *specific_heat, const char *engineer_name,const char *registration_number)
+int heat_quantity_experiment(const char **materials, const double *specific_heat, const char *engineer_name,const char *registration_number, double *mass, double *temperature_change)
 {
-    double mass;
-    double temperature_change;
     int max_index;
     int min_index;
 
-    if(read_double("Kutleyi giriniz (kg): ", &mass) == 0)
-        return;
+    if(read_double("Kutleyi giriniz (kg): ", mass) == 0)
+        return 0;
     
-    mass = (mass < 0) ? -mass : mass;
+     *mass = (*mass < 0) ? -*mass : *mass;
 
-    if(read_double("Sicaklik degisimini giriniz (C): ", &temperature_change) == 0)
-        return;
+    if(read_double("Sicaklik degisimini giriniz (C): ", temperature_change) == 0)
+        return 0;
 
     double *results = calloc(8, sizeof(double));
 
     if(results == NULL){
         printf("Sonuclar icin bellek ayrilamadi.\n");
-        return;
+        return 0;
     }
 
     for(int i=0;i<8;i++)
-        *(results+i) = (*(specific_heat+i))*mass*temperature_change;
+        *(results + i) =*(specific_heat + i) * (*mass) * (*temperature_change);
 
     print_report_header(engineer_name, registration_number, 1, "Isi Miktari");
-    printf("Girdiler: m = %.2f kg, Delta T = %.2f C\n", mass, temperature_change);
+    printf("Girdiler: m = %.2f kg, Delta T = %.2f C\n", *mass, *temperature_change);
     printf("----------------------------------------\n");
 
     for (int i = 0; i < 8; i++) 
@@ -141,282 +139,274 @@ void heat_quantity_experiment(const char **materials, const double *specific_hea
     printf("En dusuk: %s (%.2f J)\n", *(materials + min_index), *(results + min_index));
     printf("----------------------------------------\n");
 
+    if (*mass == 0 || *temperature_change == 0) 
+        printf("Isi alisverisi yoktur.\n");
+    
+    else if (*temperature_change < 0) 
+        printf("Cisim isi verdi.\n");
+    
+    else 
+        printf("Cisim isi aldi.\n");
+
     free(results);
+    return 1;
 }
 
 // Deney 2: Sicaklik Degisimi Deneyi Fonksiyonu
-void temperature_change_experiment(const char **materials, const double *specific_heat, const char *engineer_name, const char *registration_number)
+int temperature_change_experiment(const char **materials, const double *specific_heat, const char *engineer_name, const char *registration_number, double *heat, double *mass)
 {
-    double heat;
-    double mass;
+    if (read_double("Verilen isiyi giriniz (J): ", heat) == 0)
+        return 0;
 
-    if (read_double("Verilen isiyi giriniz (J): ", &heat) == 0)
-        return;
-
-    if (read_positive_double("Kutleyi giriniz (kg): ", &mass) == 0)
-        return;
+    if (read_positive_double("Kutleyi giriniz (kg): ", mass) == 0)
+        return 0;
 
     double *results = calloc(8, sizeof(double));
 
     if (results == NULL) {
         printf("Sonuclar icin bellek ayrilamadi.\n");
-        return;
+        return 0;
     }
 
     for (int i = 0; i < 8; i++) 
-        *(results + i) = heat / (mass * *(specific_heat + i));
+        *(results + i) = (*heat) / ((*mass) * *(specific_heat + i));
     
     print_report_header(engineer_name, registration_number, 2, "Sicaklik Degisimi");
-    printf("Girdiler: Q = %.2f J, m = %.2f kg\n", heat, mass);
+    printf("Girdiler: Q = %.2f J, m = %.2f kg\n", *heat, *mass);
     print_experiment_results(materials, results, "Delta T", "C");
 
-    if (heat > 0)
+    if (*heat > 0)
         printf("Cisimlarin sicakligi artti.\n");
 
-    else if (heat < 0) 
+    else if (*heat < 0) 
         printf("Cisimlarin sicakligi azaldi.\n");
     
     else 
         printf("Sicaklik degisimi olmadi.\n");
 
     free(results);
+    return 1;
 }
 
 // Deney 3: Kutle Olcumu Deneyi Fonksiyonu
-void mass_measurement_experiment(const char **materials, const double *density, const char *engineer_name, const char *registration_number)
+int mass_measurement_experiment(const char **materials, const double *density, const char *engineer_name, const char *registration_number, double *volume)
 {
-    double volume;
+    if (read_double("Hacmi giriniz (m^3): ", volume) == 0)
+        return 0;
 
-    if (read_double("Hacmi giriniz (m^3): ", &volume) == 0)
-        return;
-
-    volume = (volume < 0) ? -volume : volume;
+    *volume = (*volume < 0) ? -*volume : *volume;
 
     double *results = calloc(8, sizeof(double));
 
     if (results == NULL) {
         printf("Sonuclar icin bellek ayrilamadi.\n");
-        return;
+        return 0;
     }
 
     for (int i = 0; i < 8; i++) 
-        *(results + i) = *(density + i) * volume;
+        *(results + i) = *(density + i) * (*volume);
     
     print_report_header(engineer_name, registration_number, 3, "Kutle Olcumu");
-    printf("Girdiler: V = %.2f m^3\n", volume);
+    printf("Girdiler: V = %.6g m^3\n", *volume);
     print_experiment_results(materials, results, "m", "kg");
     printf("Ayni hacimde ozkutlesi buyuk olan malzemenin kutlesi daha buyuktur.\n");
 
     free(results);
+    return 1;
 }
 
 // Deney 4: Isi Sigasi Deneyi Fonksiyonu
-void heat_capacity_experiment(const char **materials, const double *density, const double *specific_heat, const char *engineer_name, const char *registration_number)
+int heat_capacity_experiment(const char **materials, const double *density, const double *specific_heat, const char *engineer_name, const char *registration_number, double *volume)
 {
-    double volume;
+    if (read_double("Hacmi giriniz (m^3): ", volume) == 0)
+        return 0;
 
-    if (read_double("Hacmi giriniz (m^3): ", &volume) == 0)
-        return;
-
-    volume = (volume < 0) ? -volume : volume;
+    *volume = (*volume < 0) ? -*volume : *volume;
 
     double *results = calloc(8, sizeof(double));
 
     if (results == NULL) {
         printf("Sonuclar icin bellek ayrilamadi.\n");
-        return;
+        return 0;
     }
 
     for (int i = 0; i < 8; i++) {
-        double mass = *(density + i) * volume;
+        double mass = *(density + i) * (*volume);
         *(results + i) = mass * *(specific_heat + i);
     }
 
     print_report_header(engineer_name, registration_number, 4, "Isi Sigasi");
-    printf("Girdiler: V = %.2f m^3\n", volume);
+    printf("Girdiler: V = %.6g m^3\n", *volume);
     print_experiment_results(materials, results, "C", "J/K");
     printf("Isi sigasi, cismin sicakligini 1 K artirmak icin gereken isidir.\n");
 
     free(results);
+    return 1;
 }
 
 // Deney 5: Boyca Uzama Deneyi Fonksiyonu
-void linear_expansion_experiment(const char **materials, const double *expansion_coefficient, const char *engineer_name, const char *registration_number)
+int linear_expansion_experiment(const char **materials, const double *expansion_coefficient, const char *engineer_name, const char *registration_number, double *initial_length, double *temperature_change)
 {
-    double initial_length;
-    double temperature_change;
+    if (read_double("Ilk boyu giriniz (m): ", initial_length) == 0)
+        return 0;
 
-    if (read_double("Ilk boyu giriniz (m): ", &initial_length) == 0)
-        return;
-
-    initial_length = (initial_length < 0) ? -initial_length : initial_length;
-
-    if (read_double("Sicaklik degisimini giriniz (C): ", &temperature_change) == 0) 
-        return;
+    *initial_length = (*initial_length < 0) ? -*initial_length : *initial_length;
+    if (read_double("Sicaklik degisimini giriniz (C): ", temperature_change) == 0) 
+        return 0;
 
     double *results = calloc(8, sizeof(double));
 
     if (results == NULL) {
         printf("Sonuclar icin bellek ayrilamadi.\n");
-        return;
+        return 0;
     }
 
     for (int i = 0; i < 8; i++) {
-        double length_change = initial_length * *(expansion_coefficient + i) * temperature_change;
+        double length_change = (*initial_length) * *(expansion_coefficient + i) * (*temperature_change);
         *(results + i) = length_change * 1000.0;
     }
 
     print_report_header(engineer_name, registration_number, 5, "Boyca Uzama");
-    printf("Girdiler: L0 = %.2f m, Delta T = %.2f C\n", initial_length, temperature_change);
+    printf("Girdiler: L0 = %.2f m, Delta T = %.2f C\n", *initial_length, *temperature_change);
     printf("----------------------------------------\n");
 
     for (int i = 0; i < 8; i++) {
-        double final_length = initial_length + *(results + i) / 1000.0;
+        double final_length = (*initial_length) + *(results + i) / 1000.0;
 
         printf("%-12s: Delta L = %10.2f mm, L = %.6f m\n", *(materials + i), *(results + i), final_length);
     }
 
     print_extreme_results(materials, results, "mm");
 
-    if (initial_length == 0 || temperature_change == 0) 
+    if (*initial_length == 0 || *temperature_change == 0) 
         printf("Boy degisimi olmadi.\n");
     
-    else if (temperature_change < 0) 
+    else if (*temperature_change < 0) 
         printf("Cubuklar kisaldi.\n");
     
     else 
         printf("Cubuklar uzadi.\n");
 
     free(results);
+    return 1;
 }
 
 // Deney 6: Hacimce Genlesme Deneyi Fonksiyonu
-void volume_expansion_experiment(const char **materials, const double *expansion_coefficient, const char *engineer_name, const char *registration_number)
+int volume_expansion_experiment(const char **materials, const double *expansion_coefficient, const char *engineer_name, const char *registration_number, double *initial_volume, double *temperature_change)
 {
-    double initial_volume;
-    double temperature_change;
-
-    if (read_double("Ilk hacmi giriniz (m^3): ", &initial_volume) == 0)
-        return;
+    if (read_double("Ilk hacmi giriniz (m^3): ", initial_volume) == 0)
+        return 0;
     
-    initial_volume = (initial_volume < 0) ? -initial_volume : initial_volume;
-
-    if (read_double("Sicaklik degisimini giriniz (C): ", &temperature_change) == 0) 
-        return;
+    *initial_volume = (*initial_volume < 0) ? -*initial_volume : *initial_volume;
+    if (read_double("Sicaklik degisimini giriniz (C): ", temperature_change) == 0) 
+        return 0;
 
     double *results = calloc(8, sizeof(double));
 
     if (results == NULL) {
         printf("Sonuclar icin bellek ayrilamadi.\n");
-        return;
+        return 0;
     }
 
     for (int i = 0; i < 8; i++) {
-        double volume_change = initial_volume * (3.0 * *(expansion_coefficient + i))* temperature_change;
+        double volume_change = (*initial_volume) * (3.0 * *(expansion_coefficient + i)) * (*temperature_change);
         *(results + i) = volume_change * 1000000.0;
     }
 
     print_report_header(engineer_name, registration_number, 6, "Hacimce Genlesme");
-    printf("Girdiler: V0 = %.2f m^3, Delta T = %.2f C\n", initial_volume, temperature_change);
+    printf("Girdiler: V0 = %.6g m^3, Delta T = %.2f C\n", *initial_volume, *temperature_change);
     print_experiment_results(materials, results, "Delta V", "cm^3");
 
-    if (initial_volume == 0 || temperature_change == 0) 
+    if (*initial_volume == 0 || *temperature_change == 0) 
         printf("Hacim degisimi olmadi.\n");
     
-    else if (temperature_change < 0) 
+    else if (*temperature_change < 0) 
         printf("Malzemelerin hacmi azaldi.\n");
     
     else 
         printf("Malzemelerin hacmi artti.\n");
 
     free(results);
+    return 1;
 }
 
 // Deney 7: Isi Iletimi Deneyi Fonksiyonu
-void heat_conduction_experiment(const char **materials, const double *thermal_conductivity, const char *engineer_name, const char *registration_number)
+int heat_conduction_experiment(const char **materials, const double *thermal_conductivity, const char *engineer_name, const char *registration_number, double *area, double *thickness, double *temperature_1, double *temperature_2)
 {
-    double area;
-    double thickness;
-    double temperature_1;
-    double temperature_2;
-
-    if (read_double("Levhanin alanini giriniz (m^2): ", &area) == 0) 
-        return;
+    if (read_double("Levhanin alanini giriniz (m^2): ", area) == 0) 
+        return 0;
     
-    area = (area < 0) ? -area : area;
+    *area = (*area < 0) ? -*area : *area;
 
-    if (read_positive_double("Levhanin kalinligini giriniz (m): ", &thickness) == 0) 
-        return;
+    if (read_positive_double("Levhanin kalinligini giriniz (m): ", thickness) == 0) 
+        return 0;
 
-    if (read_double("T1 sicakligini giriniz (C): ", &temperature_1) == 0) 
-        return;
+    if (read_double("T1 sicakligini giriniz (C): ", temperature_1) == 0) 
+        return 0;
 
-    if (read_double("T2 sicakligini giriniz (C): ", &temperature_2) == 0) 
-        return;
+    if (read_double("T2 sicakligini giriniz (C): ", temperature_2) == 0) 
+        return 0;
     
     double *results = calloc(8, sizeof(double));
 
     if (results == NULL) {
         printf("Sonuclar icin bellek ayrilamadi.\n");
-        return;
+        return 0;
     }
 
     for (int i = 0; i < 8; i++) 
-        *(results + i) = *(thermal_conductivity + i) * area* (temperature_1 - temperature_2) / thickness;
+        *(results + i) = *(thermal_conductivity + i) * (*area) * ((*temperature_1) - (*temperature_2)) / (*thickness);
     
     print_report_header(engineer_name, registration_number, 7, "Isi Iletimi");
-    printf("Girdiler: A = %.2f m^2, d = %.2f m\n", area, thickness);
-    printf("T1 = %.2f C, T2 = %.2f C\n", temperature_1, temperature_2);
+    printf("Girdiler: A = %.2f m^2, d = %.2f m\n", *area, *thickness);
+    printf("T1 = %.2f C, T2 = %.2f C\n", *temperature_1, *temperature_2);
     print_experiment_results(materials, results, "P", "W");
 
-    if (area == 0 || temperature_1 == temperature_2) 
+    if (*area == 0 || *temperature_1 == *temperature_2) 
         printf("Isi iletimi yoktur.\n");
     
-    else if (temperature_1 > temperature_2) 
+    else if (*temperature_1 > *temperature_2) 
         printf("Isi T1 tarafindan T2 tarafina akar.\n");
     
     else 
         printf("Isi T2 tarafindan T1 tarafina akar; P negatiftir.\n");
     
     free(results);
+    return 1;
 }
 
 // Deney 8: Isitici Suresi Deneyi Fonksiyonu
-void heating_time_experiment(const char **materials, const double *specific_heat, const char *engineer_name, const char *registration_number)
+int heating_time_experiment(const char **materials, const double *specific_heat, const char *engineer_name, const char *registration_number, double *mass, double *temperature_change, double *power)
 {
-    double mass;
-    double temperature_change;
-    double power;
 
-    if (read_double("Kutleyi giriniz (kg): ", &mass) == 0) 
-        return;
+    if (read_double("Kutleyi giriniz (kg): ", mass) == 0) 
+        return 0;
     
-    mass = (mass < 0) ? -mass : mass;
+    *mass = (*mass < 0) ? - *mass : *mass;
 
     do {
-        if (read_double("Istenen sicaklik artisini giriniz (C): ", &temperature_change) == 0) 
-            return;
+        if (read_double("Istenen sicaklik artisini giriniz (C): ", temperature_change) == 0) 
+            return 0;
         
-        if (temperature_change < 0) 
+        if (*temperature_change < 0) 
             printf("Isitici sogutma yapamaz. Sicaklik artisi negatif olamaz.\n");
         
-    } while (temperature_change < 0);
+    } while (*temperature_change < 0);
 
-    if (read_positive_double("Isiticinin gucunu giriniz (W): ", &power) == 0) 
-        return;
+    if (read_positive_double("Isiticinin gucunu giriniz (W): ", power) == 0) 
+        return 0;
     
     double *results = calloc(8, sizeof(double));
 
     if (results == NULL) {
         printf("Sonuclar icin bellek ayrilamadi.\n");
-        return;
+        return 0;
     }
 
     for (int i = 0; i < 8; i++) 
-        *(results + i) = mass * *(specific_heat + i) * temperature_change / power;
-
+        *(results + i) = (*mass) * *(specific_heat + i)* (*temperature_change) / (*power);
     print_report_header(engineer_name, registration_number, 8, "Isitici Suresi");
-    printf("Girdiler: m = %.2f kg, Delta T = %.2f C, P = %.2f W\n", mass, temperature_change, power);
+    printf("Girdiler: m = %.2f kg, Delta T = %.2f C, P = %.2f W\n", *mass, *temperature_change, *power);
     printf("----------------------------------------\n");
 
     for (int i = 0; i < 8; i++) {
@@ -431,66 +421,64 @@ void heating_time_experiment(const char **materials, const double *specific_heat
     printf("Kayipsiz isitma varsayimiyla gereken sureler hesaplandi.\n");
 
     free(results);
+    return 1;
 }
 
 // Deney 9: Isil Denge Deneyi Fonksiyonu
-void thermal_equilibrium_experiment(const char **materials, const double *specific_heat, double water_specific_heat, const char *engineer_name, const char *registration_number)
+int thermal_equilibrium_experiment(const char **materials, const double *specific_heat, double water_specific_heat, const char *engineer_name, const char *registration_number, double *material_mass, double *water_mass, double *material_temperature, double *water_temperature)
 {
-    double material_mass;
-    double water_mass;
-    double material_temperature;
-    double water_temperature;
 
     do {
-        if (read_double("Malzemenin kutlesini giriniz (kg): ",&material_mass) == 0) 
-            return;
+        if (read_double("Malzemenin kutlesini giriniz (kg): ",material_mass) == 0) 
+            return 0;
 
-        material_mass = (material_mass < 0) ? -material_mass : material_mass;
+        *material_mass = (*material_mass < 0) ? - *material_mass : *material_mass;
 
-        if (read_double("Suyun kutlesini giriniz (kg): ", &water_mass) == 0)
-            return;
+        if (read_double("Suyun kutlesini giriniz (kg): ", water_mass) == 0)
+            return 0;
 
-        water_mass = (water_mass < 0) ? -water_mass : water_mass;
+        *water_mass = (*water_mass < 0) ? - *water_mass : *water_mass;
 
-        if (material_mass == 0 && water_mass == 0) 
+        if (*material_mass == 0 && *water_mass == 0) 
             printf("Iki kutle birlikte sifir olamaz. Kutleleri yeniden giriniz.\n");
         
-    } while (material_mass == 0 && water_mass == 0);
+    } while (*material_mass == 0 && *water_mass == 0);
 
-    if (read_double("Malzemenin sicakligini giriniz (C): ", &material_temperature) == 0)
-        return;
+    if (read_double("Malzemenin sicakligini giriniz (C): ", material_temperature) == 0)
+        return 0;
 
-    if (read_double("Suyun sicakligini giriniz (C): ", &water_temperature) == 0) 
-        return;
+    if (read_double("Suyun sicakligini giriniz (C): ", water_temperature) == 0) 
+        return 0;
 
     double *results = calloc(8, sizeof(double));
 
     if (results == NULL) {
         printf("Sonuclar icin bellek ayrilamadi.\n");
-        return;
+        return 0;
     }
 
     for (int i = 0; i < 8; i++) {
-        double material_capacity = material_mass * *(specific_heat + i);
-        double water_capacity = water_mass * water_specific_heat;
-        *(results + i) = (material_capacity * material_temperature + water_capacity * water_temperature) / (material_capacity + water_capacity);
+        double material_capacity = *material_mass * *(specific_heat + i);
+        double water_capacity = (*water_mass) * water_specific_heat;
+        *(results + i) = (material_capacity * (*material_temperature) + water_capacity * (*water_temperature)) / (material_capacity + water_capacity);
     }
 
     print_report_header(engineer_name, registration_number, 9, "Isil Denge");
-    printf("Girdiler: m1 = %.2f kg, T1 = %.2f C\n", material_mass, material_temperature);
-    printf("m2 = %.2f kg, T2 = %.2f C\n", water_mass, water_temperature);
+    printf("Girdiler: m1 = %.2f kg, T1 = %.2f C\n", *material_mass, *material_temperature);
+    printf("m2 = %.2f kg, T2 = %.2f C\n", *water_mass, *water_temperature);
     print_experiment_results(materials, results, "T_son", "C");
 
-    if (material_mass == 0 || water_mass == 0 || material_temperature == water_temperature) 
+    if (*material_mass == 0 || *water_mass == 0 || *material_temperature == *water_temperature) 
         printf("Isi alisverisi olmadi.\n");
     
-    else if (material_temperature > water_temperature) 
+    else if (*material_temperature > *water_temperature) 
         printf("Malzeme isi verdi, su isi aldi.\n");
     
     else 
         printf("Su isi verdi, malzeme isi aldi.\n");
 
     free(results);
+    return 1;
 }
 
 ////////////////////////////// "main()" FONKSİYONU //////////////////////////////
@@ -503,6 +491,25 @@ int main(void)
     int experiments_no = -1; // Ilk okuma basarisiz olsa da secim tanimlidir.
     int read_count;  // scanf'in atama sayisi; okuma baslamadan giris biterse EOF.
     int character;  // getchar sonucunu ve EOF degerini tutar.
+    int completed_experiments = 0;
+    int experiment_completed = 0;
+
+    // Kullanici girdilerinin saklandigi degiskenler
+    double mass = 0.0;
+    double temperature_change = 0.0;
+    double heat = 0.0;
+    double volume = 0.0;
+    double initial_length = 0.0;
+    double initial_volume = 0.0;
+    double area = 0.0;
+    double thickness = 0.0;
+    double temperature_1 = 0.0;
+    double temperature_2 = 0.0;
+    double power = 0.0;
+    double material_mass = 0.0;
+    double water_mass = 0.0;
+    double material_temperature = 0.0;
+    double water_temperature = 0.0;
 
     const char *materials[8] = {"Aluminyum", "Bakir", "Demir", "Gumus", "Altin", "Kursun", "Titanyum","Cam"};
     double specific_heat[8] = {900, 385, 450, 235, 129, 128, 523, 840};  // özgül ısı
@@ -546,33 +553,35 @@ int main(void)
             if(experiments_no >= 1 && experiments_no <= 9){
                 switch (experiments_no) {
                     case 1:
-                        heat_quantity_experiment(materials, specific_heat, engineer_name, registration_number);
+                        experiment_completed = heat_quantity_experiment(materials, specific_heat, engineer_name, registration_number, &mass, &temperature_change);
                         break;
                     case 2:
-                        temperature_change_experiment(materials, specific_heat, engineer_name, registration_number);
+                        experiment_completed = temperature_change_experiment(materials, specific_heat, engineer_name, registration_number, &heat, &mass);
                         break;
                     case 3:
-                        mass_measurement_experiment(materials, density, engineer_name, registration_number);
+                        experiment_completed = mass_measurement_experiment(materials, density, engineer_name, registration_number, &volume);
                         break;
                     case 4:
-                        heat_capacity_experiment(materials, density, specific_heat, engineer_name, registration_number);
+                        experiment_completed = heat_capacity_experiment(materials, density, specific_heat, engineer_name, registration_number, &volume);
                         break;
                     case 5:
-                        linear_expansion_experiment(materials, expansion_coefficient, engineer_name, registration_number);
+                        experiment_completed = linear_expansion_experiment(materials, expansion_coefficient, engineer_name, registration_number, &initial_length, &temperature_change);
                         break;
                     case 6:
-                        volume_expansion_experiment(materials, expansion_coefficient, engineer_name, registration_number);
+                        experiment_completed = volume_expansion_experiment(materials, expansion_coefficient, engineer_name, registration_number, &initial_volume, &temperature_change);
                         break;
                     case 7:
-                        heat_conduction_experiment(materials, thermal_conductivity, engineer_name, registration_number);
+                        experiment_completed = heat_conduction_experiment(materials, thermal_conductivity, engineer_name, registration_number, &area, &thickness, &temperature_1, &temperature_2);
                         break;
                     case 8:
-                        heating_time_experiment(materials, specific_heat, engineer_name, registration_number);
+                        experiment_completed = heating_time_experiment(materials, specific_heat, engineer_name, registration_number, &mass, &temperature_change, &power);
                         break;
                     case 9:
-                        thermal_equilibrium_experiment(materials, specific_heat, water_specific_heat, engineer_name, registration_number);
+                        experiment_completed = thermal_equilibrium_experiment(materials, specific_heat, water_specific_heat, engineer_name, registration_number, &material_mass, &water_mass, &material_temperature, &water_temperature);
                         break;
                 }
+                if (experiment_completed == 1) 
+                    completed_experiments++;
             }
 
             else if(experiments_no == 0)
@@ -598,6 +607,9 @@ int main(void)
         }
 
     } while (experiments_no !=0);
+
+    printf("\n===== OTURUM OZETI =====\n");
+    printf("Tamamlanan deney sayisi: %d\n", completed_experiments);
 
     return 0;
 }
