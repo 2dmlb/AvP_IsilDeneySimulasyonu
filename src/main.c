@@ -2,19 +2,19 @@
 #include <stdlib.h>
 #include <math.h>
 
-////////////////////////////// PROGRAMA YARDIMCI FONKSİYONLAR //////////////////////////////
+////////////////////////////// PROGRAMA YARDIMCI FONKSIYONLAR //////////////////////////////
 
-// Sayı Okuma Fonksiyonu
+// Sayi Okuma Fonksiyonu
 int read_double(const char *prompt, double *value)
 {
     int read_count;
     int character;
 
     while(1){
-        int invalid_input = 0;  //invalid_input: Sayıdan sonra kalan bölümde uygunsuz karakter var mı?
+        int invalid_input = 0;  //invalid_input: Sayidan sonra kalan bolumde uygunsuz karakter var mi?
 
         printf("%s", prompt);
-        read_count = scanf("%lf", value);  // read_count: "scanf" bir sayı okuyabildi mi?
+        read_count = scanf("%lf", value);  // read_count: "scanf" bir sayi okuyabildi mi?
 
         // Satirin kalaninda uygunsuz karakter var mi?
         while ((character = getchar()) != '\n' && character != EOF) {
@@ -34,16 +34,72 @@ int read_double(const char *prompt, double *value)
     }
 }
 
-// Deney Tutanağı Giriş Bilgileri Yazdırma Fonksiyonu
+// Deney Tutanagi Giris Bilgileri Yazdirma Fonksiyonu
 void print_report_header(const char *engineer_name, const char *registration_number, int experiment_no, const char *experiment_name)
 {
     printf("\n===== DENEY TUTANAGI =====\n");
-    printf("Muhendis: %s", engineer_name);
-    printf("Sicil No: %s", registration_number);
+    printf("Muhendis: %s\n", engineer_name);
+    printf("Sicil No: %s\n", registration_number);
     printf("Deney %d: %s\n", experiment_no, experiment_name);
 }
 
-//En Yüksek ve En Düşük Sonucu Bulan Fonksiyon
+// Bos, fazla uzun veya uygun olmayan metin girislerini yeniden ister.
+int read_text(const char *prompt, char *text, int capacity, int digits_only)
+{
+    while (1) {
+        char *position = text;
+        int character;
+        int has_text = 0;
+        int too_long = 0;
+        int invalid_character = 0;
+
+        printf("%s", prompt);
+
+        while ((character = getchar()) != '\n' && character != EOF) {
+            if (position < text + capacity - 1){
+                *position = (char)character;
+                position++;
+            }
+            else 
+                too_long = 1;
+
+            if (!digits_only && character >= '0' && character <= '9')
+                invalid_character = 1;
+            
+            if (character != ' ' && character != '\t')
+                has_text = 1;
+
+            if (digits_only && (character < '0' || character > '9'))
+                invalid_character = 1;
+        }
+
+        *position = '\0';  // "%s", bellekteki metnin nerede bittigini bilir. 
+
+        if (character == EOF && position == text)
+            return 0;
+
+        if (too_long) 
+            printf("Giris fazla uzun. Daha kisa bir deger giriniz.\n");
+        
+        else if (!has_text) 
+            printf("Bu alan bos birakilamaz.\n");
+        
+        else if (invalid_character) {
+            if (digits_only)
+                printf("Sicil numarasi yalnizca rakamlardan olusmalidir.\n");
+            else
+                printf("Ad ve soyad rakam iceremez.\n");
+        }
+        
+        else 
+            return 1;
+
+        if (character == EOF)
+            return 0;
+    }
+}
+
+// En Yuksek ve En Dusuk Sonucu Bulan Fonksiyon
 void find_extremes(const double *results, int count, int *max_index, int *min_index)
 {
     *max_index = 0;
@@ -100,9 +156,9 @@ void print_experiment_results(const char **materials, const double *results, con
 }
 
 
-////////////////////////////// DENEY FONKSİYONLARI //////////////////////////////
+////////////////////////////// DENEY FONKSIYONLARI //////////////////////////////
 
-//Deney 1: Isı Miktarı Deneyi Fonksiyonu
+//Deney 1: Isi Miktari Deneyi Fonksiyonu
 int heat_quantity_experiment(const char **materials, const double *specific_heat, const char *engineer_name,const char *registration_number, double *mass, double *temperature_change)
 {
     int max_index;
@@ -481,7 +537,7 @@ int thermal_equilibrium_experiment(const char **materials, const double *specifi
     return 1;
 }
 
-////////////////////////////// "main()" FONKSİYONU //////////////////////////////
+////////////////////////////// "main()" FONKSIYONU //////////////////////////////
 
 int main(void) 
 { 
@@ -512,23 +568,28 @@ int main(void)
     double water_temperature = 0.0;
 
     const char *materials[8] = {"Aluminyum", "Bakir", "Demir", "Gumus", "Altin", "Kursun", "Titanyum","Cam"};
-    double specific_heat[8] = {900, 385, 450, 235, 129, 128, 523, 840};  // özgül ısı
-    double density[8] = {2700, 8960, 7870, 10490, 19300, 11340, 4510, 2500};  // özkütle dizisi
+    double specific_heat[8] = {900, 385, 450, 235, 129, 128, 523, 840};  // ozgul isi
+    double density[8] = {2700, 8960, 7870, 10490, 19300, 11340, 4510, 2500};  // ozkutle dizisi
     double expansion_coefficient[8] = {23e-6, 17e-6, 12e-6, 19e-6, 14e-6, 29e-6, 8.6e-6, 9e-6};  // Boyca uzama katsayisi, alfa (1/K)
     double thermal_conductivity[8] = {237, 401, 80, 429, 318, 35, 22, 1.0};  // Isi iletkenligi, k (W/(m.K))
     const double water_specific_heat = 4186;  // Suyun ozgul isisi (J/(kg.K))
 
     // Muhendis bilgileri oturum basinda bir kez alinir.
-    printf("Muhendisin adi ve soyadi: ");
-    fgets(engineer_name, sizeof engineer_name, stdin); 
-    printf("Muhendisin sicil numarasi: ");
-    fgets(registration_number, sizeof registration_number, stdin);
+    if (read_text("Muhendisin adi ve soyadi: ", engineer_name, sizeof engineer_name, 0) == 0) {
+        printf("Giris sona erdi.\n");
+        return 0;
+    }
+
+    if (read_text("Muhendisin sicil numarasi: ", registration_number, sizeof registration_number, 1) == 0) {
+        printf("Giris sona erdi.\n");
+        return 0;
+    }
 
     // Kullanici 0 secene kadar deney menusunu tekrarlar.
     do{
         printf("\n===== Deney Menusu =====\n1. Isi Miktari\n2. Sicaklik Degisimi\n3. Kutle Olcumu\n4. Isi Sigasi\n5. Boyca Uzama\n6. Hacimce Genlesme\n7. Isi Iletimi\n8. Isitici Suresi\n9. Isil Denge\n0. Cikis\n\n");
         printf("Deney seciniz: ");
-        read_count = scanf("%d", &experiments_no);
+        read_count = scanf("%2d", &experiments_no);
 
         // Deney secimi tam sayi olarak okunabildiyse devam eder.
         if(read_count == 1){
@@ -538,7 +599,7 @@ int main(void)
             // Sayidan sonra yalnizca bosluk veya tab bulunmasina izin verir.
             while((character = getchar()) != '\n' && character != EOF){
                 if (character != ' ' && character != '\t') {
-                    invalid_input = 1;  // Sayıdan sonra uygun olmayan bir karakter bulunmuş.
+                    invalid_input = 1;  // Sayidan sonra uygun olmayan bir karakter bulunmus.
                 }    
             }
 
@@ -549,7 +610,7 @@ int main(void)
                 continue;  // Kalan islemleri atlayip do-while kosuluna gider.
             }
 
-            // Deney verileri yazdırılır.
+            // Deney verileri yazdirilir.
             if(experiments_no >= 1 && experiments_no <= 9){
                 switch (experiments_no) {
                     case 1:
