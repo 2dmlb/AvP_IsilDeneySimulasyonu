@@ -37,7 +37,9 @@ int read_double(const char *prompt, double *value)
 // Deney Tutanagi Giris Bilgileri Yazdirma Fonksiyonu
 void print_report_header(const char *engineer_name, const char *registration_number, int experiment_no, const char *experiment_name)
 {
-    printf("\n===== DENEY TUTANAGI =====\n");
+    printf("\n----------------------------------------\n");
+    printf("             DENEY TUTANAGI\n");
+    printf("----------------------------------------\n");
     printf("Muhendis: %s\n", engineer_name);
     printf("Sicil No: %s\n", registration_number);
     printf("Deney %d: %s\n", experiment_no, experiment_name);
@@ -141,7 +143,6 @@ void print_extreme_results(const char **materials, const double *results, const 
     printf("----------------------------------------\n");
     printf("En yuksek: %s (%.2f %s)\n", *(materials + max_index), *(results + max_index), unit);
     printf("En dusuk: %s (%.2f %s)\n", *(materials + min_index), *(results + min_index), unit);
-    printf("----------------------------------------\n");
 }
 
 // Tek sonuc degeri bulunan deneylerin sonuc tablosunu yazdirir.
@@ -193,7 +194,6 @@ int heat_quantity_experiment(const char **materials, const double *specific_heat
     printf("----------------------------------------\n");
     printf("En yuksek: %s (%.2f J)\n",*(materials + max_index), *(results + max_index));
     printf("En dusuk: %s (%.2f J)\n", *(materials + min_index), *(results + min_index));
-    printf("----------------------------------------\n");
 
     if (*mass == 0 || *temperature_change == 0) 
         printf("Isi alisverisi yoktur.\n");
@@ -204,6 +204,7 @@ int heat_quantity_experiment(const char **materials, const double *specific_heat
     else 
         printf("Cisim isi aldi.\n");
 
+    printf("----------------------------------------\n");
     free(results);
     return 1;
 }
@@ -240,6 +241,7 @@ int temperature_change_experiment(const char **materials, const double *specific
     else 
         printf("Sicaklik degisimi olmadi.\n");
 
+    printf("----------------------------------------\n");
     free(results);
     return 1;
 }
@@ -267,6 +269,7 @@ int mass_measurement_experiment(const char **materials, const double *density, c
     print_experiment_results(materials, results, "m", "kg");
     printf("Ayni hacimde ozkutlesi buyuk olan malzemenin kutlesi daha buyuktur.\n");
 
+    printf("----------------------------------------\n");
     free(results);
     return 1;
 }
@@ -296,6 +299,7 @@ int heat_capacity_experiment(const char **materials, const double *density, cons
     print_experiment_results(materials, results, "C", "J/K");
     printf("Isi sigasi, cismin sicakligini 1 K artirmak icin gereken isidir.\n");
 
+    printf("----------------------------------------\n");
     free(results);
     return 1;
 }
@@ -343,6 +347,7 @@ int linear_expansion_experiment(const char **materials, const double *expansion_
     else 
         printf("Cubuklar uzadi.\n");
 
+    printf("----------------------------------------\n");
     free(results);
     return 1;
 }
@@ -382,6 +387,7 @@ int volume_expansion_experiment(const char **materials, const double *expansion_
     else 
         printf("Malzemelerin hacmi artti.\n");
 
+    printf("----------------------------------------\n");
     free(results);
     return 1;
 }
@@ -427,6 +433,7 @@ int heat_conduction_experiment(const char **materials, const double *thermal_con
     else 
         printf("Isi T2 tarafindan T1 tarafina akar; P negatiftir.\n");
     
+    printf("----------------------------------------\n");
     free(results);
     return 1;
 }
@@ -476,6 +483,7 @@ int heating_time_experiment(const char **materials, const double *specific_heat,
     print_extreme_results(materials, results, "s");
     printf("Kayipsiz isitma varsayimiyla gereken sureler hesaplandi.\n");
 
+    printf("----------------------------------------\n");
     free(results);
     return 1;
 }
@@ -533,6 +541,7 @@ int thermal_equilibrium_experiment(const char **materials, const double *specifi
     else 
         printf("Su isi verdi, malzeme isi aldi.\n");
 
+    printf("----------------------------------------\n");
     free(results);
     return 1;
 }
@@ -574,6 +583,8 @@ int main(void)
     double thermal_conductivity[8] = {237, 401, 80, 429, 318, 35, 22, 1.0};  // Isi iletkenligi, k (W/(m.K))
     const double water_specific_heat = 4186;  // Suyun ozgul isisi (J/(kg.K))
 
+    printf("========================================\n           MUHENDIS BILGILERI\n----------------------------------------\n");
+
     // Muhendis bilgileri oturum basinda bir kez alinir.
     if (read_text("Muhendisin adi ve soyadi: ", engineer_name, sizeof engineer_name, 0) == 0) {
         printf("Giris sona erdi.\n");
@@ -584,10 +595,12 @@ int main(void)
         printf("Giris sona erdi.\n");
         return 0;
     }
+    printf("========================================\n");
 
     // Kullanici 0 secene kadar deney menusunu tekrarlar.
     do{
-        printf("\n===== Deney Menusu =====\n1. Isi Miktari\n2. Sicaklik Degisimi\n3. Kutle Olcumu\n4. Isi Sigasi\n5. Boyca Uzama\n6. Hacimce Genlesme\n7. Isi Iletimi\n8. Isitici Suresi\n9. Isil Denge\n0. Cikis\n\n");
+        printf("\n========================================\n              DENEY MENUSU\n----------------------------------------\n");
+        printf("1. Isi Miktari\n2. Sicaklik Degisimi\n3. Kutle Olcumu\n4. Isi Sigasi\n5. Boyca Uzama\n6. Hacimce Genlesme\n7. Isi Iletimi\n8. Isitici Suresi\n9. Isil Denge\n0. Cikis\n\n");
         printf("Deney seciniz: ");
         read_count = scanf("%2d", &experiments_no);
 
@@ -669,8 +682,8 @@ int main(void)
 
     } while (experiments_no !=0);
 
-    printf("\n===== OTURUM OZETI =====\n");
-    printf("Tamamlanan deney sayisi: %d\n", completed_experiments);
+    printf("\n========================================\n              OTURUM OZETI\n----------------------------------------\n");
+    printf("Muhendis: %s\nSicil No: %s\n", engineer_name, registration_number);
+    printf("----------------------------------------\nTamamlanan deney sayisi: %d\n========================================\n", completed_experiments);
 
     return 0;
-}
