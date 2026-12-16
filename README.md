@@ -1,7 +1,7 @@
 # Isıl Deney Laboratuvarı Simülatörü
 
 Bursa Teknik Üniversitesi — Bilgisayar Mühendisliği  
-Algoritmalar ve Programlama — 2026–2027 Güz Dönemi
+Algoritma ve Programlama — 2026–2027 Güz Dönemi
 
 - Ad Soyad: Damla BOZKURT
 - Öğrenci Numarası: 25360859043
